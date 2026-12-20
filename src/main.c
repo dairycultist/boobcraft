@@ -145,7 +145,7 @@ int main() {
 			}
 		}
 
-		process(up, down, left, right, action_1, action_2, !SDL_GetRelativeMouseMode());
+		process_level(up, down, left, right, action_1, action_2, !SDL_GetRelativeMouseMode());
 
 		SDL_GL_SwapWindow(window);
 		SDL_Delay(1000 / 30);

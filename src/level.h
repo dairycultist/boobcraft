@@ -1,7 +1,7 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
-typedef unsigned char ubyte_t;
+#include "types.h"
 
 void load_level(); // TODO pass a parameter determining level data, like a filepath or smth
 void unload_level();
