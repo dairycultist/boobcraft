@@ -3,7 +3,18 @@
 
 #include <GL/glew.h>
 
+#define PI 3.141592
+#define PI_DIV_2 (PI / 2)
+
 typedef unsigned char ubyte_t;
+
+typedef struct {
+
+	char *data;
+	int alloc_size;
+	int byte_count;
+
+} EZArray;
 
 typedef struct {
 

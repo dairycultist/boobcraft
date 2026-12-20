@@ -35,7 +35,7 @@ int main() {
 	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 
 	// create the window
-	SDL_Window *window = SDL_CreateWindow("Game", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 400, 240, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	SDL_Window *window = SDL_CreateWindow("Game", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 600 * ASPECT, 600, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
 	if (!window) {
 		fprintf(stderr, "Could not create window: %s\n", SDL_GetError());
@@ -69,10 +69,13 @@ int main() {
 	ubyte_t right    = 0;
 	ubyte_t action_1 = 0;
 	ubyte_t action_2 = 0;
-
-	int window_w = 400, window_h = 240, window_x = 0, window_y = 0;
+	int turn_x = 0;
+	int turn_y = 0;
 
 	while (running) {
+
+		turn_x = 0;
+		turn_y = 0;
 
 		while (SDL_PollEvent(&event)) {
 
@@ -81,6 +84,8 @@ int main() {
 				running = 0;
 
 			} else if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_RESIZED) {
+
+				int window_w, window_h, window_x, window_y;
 
 				if (ASPECT > event.window.data1 / (float) event.window.data2) {
 
@@ -101,6 +106,11 @@ int main() {
 
 				glViewport(window_x, window_y, window_w, window_h);
 			
+			} else if (event.type == SDL_MOUSEMOTION) {
+
+				turn_x = event.motion.xrel;
+				turn_y = event.motion.yrel;
+
 			} else if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && event.key.keysym.scancode == SDL_SCANCODE_ESCAPE) {
 
 				SDL_SetRelativeMouseMode(!SDL_GetRelativeMouseMode());
@@ -145,7 +155,7 @@ int main() {
 			}
 		}
 
-		process_level(up, down, left, right, action_1, action_2, !SDL_GetRelativeMouseMode());
+		process_level(up, down, left, right, action_1, action_2, turn_x, turn_y, !SDL_GetRelativeMouseMode());
 
 		SDL_GL_SwapWindow(window);
 		SDL_Delay(1000 / 30);
