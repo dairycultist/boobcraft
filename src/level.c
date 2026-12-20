@@ -14,6 +14,8 @@ Transform transform_test_sprite;
 
 Transform transform_miku;
 
+Mesh *mesh_level;
+
 void load_level() {
 
 	transform_test_sprite.x = 0.0;
@@ -22,6 +24,19 @@ void load_level() {
 	transform_miku.z = -0.5;
 
 	camera.y = 0.5;
+
+	// TODO create level mesh
+
+	// first byte gives tile metadata
+	// - 0 means it's a full tile (a wall)
+	// - otherwise, the first bit gives whether it has a ceiling, and the remaining bits give info on shape (e.g. for corner rounding, wall indents, etc)
+	// 
+	// remaining bytes are the payload
+	// - full tiles have a payload of length 1, with one byte specifying how many full tiles follow it (i.e. it's 0 if it's just the one full tile)
+	// - all other tiles have a payload that depends on their metadata
+	//   - it always has one byte for the floor texture index + one for the floor's height
+	//   - if it has a ceiling, then two more bytes for the ceiling in the same vein
+	//   - the remaining bytes are additional texture indices, the count depending on what shape the room is
 }
 
 void unload_level() {}
