@@ -119,13 +119,13 @@ int main() {
 
 				if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
 
-					if (event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
+					if (event.key.keysym.scancode == SDL_SCANCODE_A) {
 						left = 1;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_D) {
 						right = 1;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_UP) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_W) {
 						up = 1;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_S) {
 						down = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_Z) {
 						action_1 = 1;
@@ -138,13 +138,13 @@ int main() {
 
 				else if (event.type == SDL_KEYUP) {
 
-					if (event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
+					if (event.key.keysym.scancode == SDL_SCANCODE_A) {
 						left = 0;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_D) {
 						right = 0;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_UP) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_W) {
 						up = 0;
-					} else if (event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
+					} else if (event.key.keysym.scancode == SDL_SCANCODE_S) {
 						down = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_Z) {
 						action_1 = 0;

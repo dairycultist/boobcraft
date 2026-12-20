@@ -3,8 +3,7 @@
 
 #include <GL/glew.h>
 
-#define PI 3.141592
-#define PI_DIV_2 (PI / 2)
+#define M_PI_DIV_2 (M_PI / 2)
 
 typedef unsigned char ubyte_t;
 

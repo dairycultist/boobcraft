@@ -32,10 +32,10 @@ void process_level(ubyte_t up, ubyte_t down, ubyte_t left, ubyte_t right, ubyte_
 	camera.yaw   += turn_x * 0.02;
 	camera.pitch += turn_y * 0.02;
 
-	if (camera.pitch > PI_DIV_2)
-		camera.pitch = PI_DIV_2;
-	else if (camera.pitch < -PI_DIV_2)
-		camera.pitch = -PI_DIV_2;
+	if (camera.pitch > M_PI_DIV_2)
+		camera.pitch = M_PI_DIV_2;
+	else if (camera.pitch < -M_PI_DIV_2)
+		camera.pitch = -M_PI_DIV_2;
 
 	if (up) {
 
@@ -46,6 +46,16 @@ void process_level(ubyte_t up, ubyte_t down, ubyte_t left, ubyte_t right, ubyte_
 		
 		camera.x -= PLAYER_MOVE_SPEED * sin(camera.yaw);
 		camera.z += PLAYER_MOVE_SPEED * cos(camera.yaw);
+	}
+	if (left) {
+
+		camera.x -= PLAYER_MOVE_SPEED * cos(camera.yaw);
+		camera.z -= PLAYER_MOVE_SPEED * sin(camera.yaw);
+	}
+	if (right) {
+		
+		camera.x += PLAYER_MOVE_SPEED * cos(camera.yaw);
+		camera.z += PLAYER_MOVE_SPEED * sin(camera.yaw);
 	}
 
 	// draw

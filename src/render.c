@@ -16,10 +16,10 @@ static GLuint sp_unshaded;
 // perspective projection matrix (converts from view space to clip space)
 // https://www.songho.ca/opengl/gl_projectionmatrix.html#fov
 static GLfloat proj_matrix[4][4] = {
-	{1.0 / tan((FOV / 2) * (PI / 180)) / ASPECT, 0,                                       0,                                                         0},
-	{0,                                          1.0 / tan((FOV / 2) * (PI / 180)),       0,                                                         0},
-	{0,                                          0,                                       -    (FAR_PLANE + NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE), -1},
-	{0,                                          0,                                       -(2 * FAR_PLANE * NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE),  0},
+	{1.0 / tan((FOV / 2) * (M_PI / 180)) / ASPECT, 0,                                         0,                                                         0},
+	{0,                                            1.0 / tan((FOV / 2) * (M_PI / 180)),       0,                                                         0},
+	{0,                                            0,                                         -    (FAR_PLANE + NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE), -1},
+	{0,                                            0,                                         -(2 * FAR_PLANE * NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE),  0},
 };
 
 static GLuint load_shader(const char *shadercode, GLenum shader_type) {
