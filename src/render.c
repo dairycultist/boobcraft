@@ -4,8 +4,8 @@
 
 #include <math.h>
 
-#include "rendering.h"
-#include "../ezarray/ezarray.h"
+#include "render.h"
+#include "ezarray.h"
 
 #define UV_EPSILON (1.0 / 512 / 2)
 

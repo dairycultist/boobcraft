@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "rendering/rendering.h"
-#include "level/level.h"
+#include "render.h"
+#include "level.h"
 
 // static uint rng_state = 1; // uint32_t? time(NULL)?
 

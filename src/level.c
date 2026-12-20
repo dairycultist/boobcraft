@@ -3,7 +3,7 @@
 #include <math.h>
 
 #include "level.h"
-#include "../rendering/rendering.h"
+#include "render.h"
 
 #define PLAYER_MOVE_SPEED 0.1
 
@@ -20,16 +20,16 @@ Mesh *miku;
 
 void on_start() {
 
-	SDL_Surface *miku_surface = load_surface("client/miku.ppm");
+	SDL_Surface *miku_surface = load_surface("res/miku.ppm");
 
-	sky = make_sky_mesh(load_surface("client/sky.ppm"));
+	sky = make_sky_mesh(load_surface("res/sky.ppm"));
 
 	transform_test_sprite.x = 0.0;
 	transform_test_sprite.y = 0.0;
 	test_sprite = make_sprite_mesh(miku_surface, 0.3);
 
 	transform_miku.z = -0.5;
-	miku = import_mesh("client/miku.obj", miku_surface, 1);
+	miku = import_mesh("res/miku.obj", miku_surface, 1);
 
 	camera.y = 0.5;
 }
