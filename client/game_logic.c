@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <math.h>
 
+#include "rendering/rendering.h"
+
 #define PLAYER_MOVE_SPEED 0.1
 
 Transform transform_zero;

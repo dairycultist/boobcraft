@@ -9,7 +9,7 @@ else
 endif
 
 client.out: client/*
-	@gcc -o client.out client/main.c $(GCCFLAGS) $(shell pkg-config --cflags --libs sdl2 SDL2_image)
+	@gcc -o client.out client/main.c client/rendering/*.c client/ezarray/*.c $(GCCFLAGS) $(shell pkg-config --cflags --libs sdl2 SDL2_image)
 
 run: client.out
 	@./client.out

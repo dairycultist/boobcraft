@@ -1,44 +1,12 @@
-#include <GL/glew.h>
-#include <SDL2/SDL.h>
+#include <stdlib.h>
+#include <string.h>
 
-// TODO add better error reporting for functions like import_mesh
+#include "rendering/rendering.h"
+#include "game_logic.c"
 
 typedef char bool;
 #define TRUE 1
 #define FALSE 0
-
-// free aspect ratio is outside of scope (involves updating UI meshes and their positions plus the projection matrix, no thanks)
-#define ASPECT 1.666
-
-typedef struct {
-
-	float x;
-	float y;
-	float z;
-	float pitch;
-	float yaw;
-
-} Transform;
-
-typedef enum {
-
-  MESH_SHADED,
-  MESH_UNSHADED,
-  MESH_SKY, // does not take a transform matrix
-  MESH_UI // 2D
-
-} MeshType;
-
-// generic struct for all types of mesh (2D, 3D, sky, etc)
-typedef struct {
-
-	MeshType type;
-
-	GLuint vertex_array; // "VAO"
-	uint vertex_count;
-	GLuint texture;
-
-} Mesh;
 
 // static uint rng_state = 1; // uint32_t? time(NULL)?
 
@@ -50,36 +18,6 @@ typedef struct {
 //     rng_state ^= rng_state << 5;
 //     return rng_state % bound;
 // }
-
-typedef struct {
-
-	char *data;
-	int alloc_size;
-	int byte_count;
-
-} EZArray;
-
-void append_ezarray(EZArray *array, void *data, int data_length) {
-
-	// initialize EZArray if necessary
-	if (!array->data) {
-		
-		array->data = malloc(65536);
-		array->alloc_size = 65536;
-	}
-
-	// grow size of EZArray allocation if necessary
-	while (array->alloc_size < array->byte_count + data_length) {
-
-		array->data = realloc(array->data, array->alloc_size *= 2);
-	}
-
-	memcpy(&array->data[array->byte_count], data, data_length);
-	array->byte_count += data_length;
-}
-
-#include "render.c"
-#include "game_logic.c"
 
 int main() {
 

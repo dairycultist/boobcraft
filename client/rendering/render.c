@@ -1,6 +1,9 @@
 // this file handles both 2D and 3D mesh data creation, rendering, manipulation, and destruction
 
-#include <SDL2/SDL_image.h>
+// TODO add better error reporting for functions like import_mesh
+
+#include "rendering.h"
+#include "../ezarray/ezarray.h"
 
 #define UV_EPSILON (1.0 / 512 / 2)
 
@@ -306,7 +309,7 @@ Mesh *make_sprite_mesh(const SDL_Surface *surface, float u_amt) {
 	return mesh_builder((const float *) data, sizeof(float) * 5 * 6, 6, surface, MESH_UI);
 }
 
-void mat4_mult(const GLfloat b[4][4], const GLfloat a[4][4], GLfloat out[4][4]) {
+static void mat4_mult(const GLfloat b[4][4], const GLfloat a[4][4], GLfloat out[4][4]) {
 
 	// a (rightmost) is applied first, then b
 
@@ -346,7 +349,7 @@ void mat4_mult(const GLfloat b[4][4], const GLfloat a[4][4], GLfloat out[4][4]) 
 	}
 }
 
-void generate_rotation_matrices(GLfloat pitch_matrix[4][4], float pitch, GLfloat yaw_matrix[4][4], float yaw) {
+static void generate_rotation_matrices(GLfloat pitch_matrix[4][4], float pitch, GLfloat yaw_matrix[4][4], float yaw) {
 
 	pitch_matrix[0][0] = 1;
 	pitch_matrix[0][1] = 0;
