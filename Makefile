@@ -8,8 +8,8 @@ else
 	$(error Unsupported OS: $(UNAME))
 endif
 
-client.out: client/*
-	@gcc -o client.out client/main.c client/rendering/*.c client/ezarray/*.c $(GCCFLAGS) $(shell pkg-config --cflags --libs sdl2 SDL2_image)
+client.out: client/* client/*/*
+	@gcc -o client.out client/*.c client/*/*.c $(GCCFLAGS) $(shell pkg-config --cflags --libs sdl2 SDL2_image)
 
 run: client.out
 	@./client.out

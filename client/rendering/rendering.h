@@ -8,6 +8,9 @@
 // free aspect ratio is outside of scope (involves updating UI meshes and their positions plus the projection matrix, no thanks)
 // 4:3 is nice and retro
 #define ASPECT 1.333
+#define FOV 100
+#define NEAR_PLANE 0.01
+#define FAR_PLANE 100.0
 
 typedef struct {
 

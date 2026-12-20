@@ -2,8 +2,6 @@ We're gonna reference the internal format of [WAD files](https://zdoom.org/wiki/
 
 Doom clone written in C + OpenGL. Making new levels should be easy, I care less about adding custom weapons/guns/whatever.
 
-TODO header files
-
 TODO mouse input for camera control
 
 TODO maps made out of brushes (as opposed to meshes) for simpler collision generation

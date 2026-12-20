@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "rendering/rendering.h"
+#include "level.h"
+#include "../rendering/rendering.h"
 
 #define PLAYER_MOVE_SPEED 0.1
 
@@ -28,7 +29,7 @@ void on_start() {
 	test_sprite = make_sprite_mesh(miku_surface, 0.3);
 
 	transform_miku.z = -0.5;
-	miku = import_mesh("client/miku.obj", miku_surface, TRUE);
+	miku = import_mesh("client/miku.obj", miku_surface, 1);
 
 	camera.y = 0.5;
 }
@@ -39,7 +40,7 @@ void on_terminate() {
 	free_mesh(test_sprite);
 }
 
-void process(bool up, bool down, bool left, bool right, bool action_1, bool action_2, bool paused) {
+void process(ubyte_t up, ubyte_t down, ubyte_t left, ubyte_t right, ubyte_t action_1, ubyte_t action_2, ubyte_t paused) {
 
 	// movement
 	if (left)

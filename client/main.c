@@ -1,12 +1,12 @@
+/**
+ * Main initializes the SDL context
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
 #include "rendering/rendering.h"
-#include "game_logic.c"
-
-typedef char bool;
-#define TRUE 1
-#define FALSE 0
+#include "level/level.h"
 
 // static uint rng_state = 1; // uint32_t? time(NULL)?
 
@@ -58,15 +58,15 @@ int main() {
 
 	// process events until window is closed
 	SDL_Event event;
-	bool running = TRUE;
-	bool use_original_res = TRUE;
+	ubyte_t running = 1;
+	ubyte_t use_original_res = 1;
 
-	bool up       = FALSE;
-	bool down     = FALSE;
-	bool left     = FALSE;
-	bool right    = FALSE;
-	bool action_1 = FALSE;
-	bool action_2 = FALSE;
+	ubyte_t up       = 0;
+	ubyte_t down     = 0;
+	ubyte_t left     = 0;
+	ubyte_t right    = 0;
+	ubyte_t action_1 = 0;
+	ubyte_t action_2 = 0;
 
 	int window_w = 400, window_h = 240, window_x = 0, window_y = 0;
 
@@ -76,7 +76,7 @@ int main() {
 
 			if (event.type == SDL_QUIT) {
 
-				running = FALSE;
+				running = 0;
 
 			} else if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_RESIZED) {
 
@@ -108,17 +108,17 @@ int main() {
 				if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
 
 					if (event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
-						left = TRUE;
+						left = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
-						right = TRUE;
+						right = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_UP) {
-						up = TRUE;
+						up = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
-						down = TRUE;
+						down = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_Z) {
-						action_1 = TRUE;
+						action_1 = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_X) {
-						action_2 = TRUE;
+						action_2 = 1;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_O) {
 						use_original_res = !use_original_res;
 					}
@@ -127,17 +127,17 @@ int main() {
 				else if (event.type == SDL_KEYUP) {
 
 					if (event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
-						left = FALSE;
+						left = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
-						right = FALSE;
+						right = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_UP) {
-						up = FALSE;
+						up = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
-						down = FALSE;
+						down = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_Z) {
-						action_1 = FALSE;
+						action_1 = 0;
 					} else if (event.key.keysym.scancode == SDL_SCANCODE_X) {
-						action_2 = FALSE;
+						action_2 = 0;
 					}
 				}
 			}

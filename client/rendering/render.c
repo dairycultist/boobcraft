@@ -2,6 +2,8 @@
 
 // TODO add better error reporting for functions like import_mesh
 
+#include <math.h>
+
 #include "rendering.h"
 #include "../ezarray/ezarray.h"
 
@@ -12,13 +14,12 @@ static GLuint sp_shaded;
 static GLuint sp_unshaded;
 
 // perspective projection matrix (converts from view space to clip space)
-// hardcoded with FOV=100 aspect=1.666 near=0.01 far=100
 // https://www.songho.ca/opengl/gl_projectionmatrix.html#fov
 static GLfloat proj_matrix[4][4] = {
-	{0.503661243, 0, 0, 0},
-	{0, 0.839099631, 0, 0},
-	{0, 0, -1.0, -1.0},
-	{0, 0, -0.02, 0},
+	{1.0 / tan((FOV / 2) * (3.141592 / 180)) / ASPECT, 0,                                       0,                                                         0},
+	{0,                                                1.0 / tan((FOV / 2) * (3.141592 / 180)), 0,                                                         0},
+	{0,                                                0,                                       -    (FAR_PLANE + NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE), -1},
+	{0,                                                0,                                       -(2 * FAR_PLANE * NEAR_PLANE) / (FAR_PLANE - NEAR_PLANE),  0},
 };
 
 static GLuint load_shader(const char *shadercode, GLenum shader_type) {
