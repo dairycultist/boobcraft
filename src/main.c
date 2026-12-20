@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "render.h"
 #include "level.h"
+#include "res.h"
 
 // static uint rng_state = 1; // uint32_t? time(NULL)?
 
@@ -53,8 +53,10 @@ int main() {
 	glFrontFace(GL_CCW);
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	
+	load_resources();
+
 	// logical start
-	on_start();
+	load_level();
 
 	// process events until window is closed
 	SDL_Event event;
@@ -151,7 +153,7 @@ int main() {
 	}
 
 	// free everything
-	on_terminate();
+	unload_resources();
 
 	SDL_DestroyWindow(window);
 	SDL_GL_DeleteContext(context);
