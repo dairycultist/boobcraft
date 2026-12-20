@@ -37,6 +37,8 @@ void load_level() {
 	//   - it always has one byte for the floor texture index + one for the floor's height
 	//   - if it has a ceiling, then two more bytes for the ceiling in the same vein
 	//   - the remaining bytes are additional texture indices, the count depending on what shape the room is
+
+	// other than tile data we'll probably have the level file include raw png data for a custom tile texture atlas
 }
 
 void unload_level() {}

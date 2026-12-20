@@ -133,8 +133,8 @@ static Mesh *mesh_builder(const float data[], const int byte_count, const int ve
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	}
 
-	// write texture data to GL_TEXTURE_2D buffer
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, surface->w, surface->h, 0, GL_RGB, GL_UNSIGNED_BYTE, surface->pixels);
+	// write texture data to GL_TEXTURE_2D buffer (since we're loading from a PNG we need to tell the buffer the surface has alpha)
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, surface->w, surface->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, surface->pixels);
 
 	// create final mesh object to return
 	Mesh *mesh = malloc(sizeof(Mesh));
