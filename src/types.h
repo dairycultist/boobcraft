@@ -3,6 +3,10 @@
 
 #include <GL/glew.h>
 
+// might move these to a "consts.h" but for now I don't care
+// debug error reporting is for reporting errors that happen because of my own
+// incompetence as a programmer rather than something due to user configuration
+#define DEBUG_ERROR_REPORTING
 #define M_PI_DIV_2 (M_PI / 2)
 
 typedef unsigned char ubyte_t;

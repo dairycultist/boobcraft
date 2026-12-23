@@ -13,8 +13,8 @@
 #define NEAR_PLANE 0.01
 #define FAR_PLANE 100.0
 
-// implemented by render.c
 SDL_Surface *load_surface(const char *path);
+Mesh *mesh_builder(const float data[], const int byte_count, const int vertex_count, const SDL_Surface *surface, MeshType type);
 Mesh *import_mesh(const char *obj_path, const SDL_Surface *surface, int is_shaded);
 Mesh *make_sky_mesh(const SDL_Surface *surface);
 Mesh *make_sprite_mesh(const SDL_Surface *surface, float u_amt);

@@ -5,7 +5,8 @@
 
 extern Mesh *sky;
 extern Mesh *test_sprite;
-extern Mesh *miku;
+extern Mesh *mesh_miku;
+extern Mesh *mesh_level;
 
 void load_resources();
 void unload_resources();

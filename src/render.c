@@ -71,7 +71,7 @@ SDL_Surface *load_surface(const char *path) {
 	return surface;
 }
 
-static Mesh *mesh_builder(const float data[], const int byte_count, const int vertex_count, const SDL_Surface *surface, MeshType type) {
+Mesh *mesh_builder(const float data[], const int byte_count, const int vertex_count, const SDL_Surface *surface, MeshType type) {
 
 	// make vertex array
 	GLuint vertex_array;
@@ -394,6 +394,15 @@ static void generate_rotation_matrices(GLfloat pitch_matrix[4][4], float pitch, 
 }
 
 void draw_mesh(const Transform *camera, const Transform *mesh_transform, const Mesh *mesh) {
+
+	#ifdef DEBUG_ERROR_REPORTING
+
+	if (!mesh) {
+		printf("Tried to draw a null mesh!\n");
+		return;
+	}
+	
+	#endif
 
 	// shared buffers
 	GLfloat pitch_matrix[4][4];
