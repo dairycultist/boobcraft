@@ -163,7 +163,7 @@ Mesh *import_mesh(const char *obj_path, const SDL_Surface *surface, int is_shade
 	EZArray texture_data   = {0};
 	EZArray composite_data = {0}; // stores combined vertex position, normal, and texture data
 
-	int vertex_count;
+	int vertex_count = 0;
 
 	while (fgets(line, 1024, file)) {
 

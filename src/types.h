@@ -2,6 +2,8 @@
 #define TYPES_H
 
 #include <GL/glew.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 
 // might move these to a "consts.h" but for now I don't care
 // debug error reporting is for reporting errors that happen because of my own

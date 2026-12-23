@@ -1,9 +1,6 @@
 #ifndef RENDERING_H
 #define RENDERING_H
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-
 #include "types.h"
 
 // free aspect ratio is outside of scope (involves updating UI meshes and their positions plus the projection matrix, no thanks)

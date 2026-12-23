@@ -1,3 +1,4 @@
+#include "ezarray.h"
 #include "res.h" // maybe change to resloader but it doesn't really matter
 
 Mesh *sky;
@@ -6,7 +7,7 @@ Mesh *mesh_miku;
 Mesh *mesh_level;
 
 static unsigned char level_data_file[] = {
-	// header (two unsigned shorts representing the width and height of the tile data)
+	// header (two big endian unsigned shorts representing the width and height of the tile data)
 	0, 2, 0, 2,
 	
 	// tile data
@@ -36,8 +37,34 @@ void load_resources() {
 	test_sprite = make_sprite_mesh(miku_surface, 0.3);
 	mesh_miku = import_mesh("res/miku.obj", miku_surface, 1);
 
-    // TODO create level mesh
-    // Mesh *mesh_builder(const float data[], const int byte_count, const int vertex_count, const SDL_Surface *surface, MeshType type);
+    // create level mesh
+    unsigned char *file = level_data_file;
+
+    unsigned short width  = (file[0] << 8) | file[1];
+    unsigned short height = (file[2] << 8) | file[3];
+    unsigned int total_tiles = width * height;
+
+    file += 4;
+
+    while (total_tiles-- > 0) {
+
+        printf("%d\n", *file++);
+    }
+
+    // TODO it might be smart to entirely forgo normals (given what we're making) and instead add one float for vertex brightness
+    EZArray mesh_data = {0}; // vertex position + uv data
+	int vertex_count = 0;
+
+    float d[] = {
+        0, 0, 0, 0, 0,
+        0, 0, 1, 1, 0,
+        0, 1, 0, 0, 1,
+    };
+
+    append_ezarray(&mesh_data, d, sizeof(d));
+    vertex_count += 3;
+
+    mesh_level = mesh_builder((const float *) mesh_data.data, mesh_data.byte_count, vertex_count, miku_surface, MESH_UNSHADED);
 }
 
 void unload_resources() {

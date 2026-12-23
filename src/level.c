@@ -61,6 +61,8 @@ void process_level(ubyte_t up, ubyte_t down, ubyte_t left, ubyte_t right, ubyte_
 	// draw
 	draw_mesh(&camera, NULL, sky);
 	draw_mesh(&camera, &transform_miku, mesh_miku);
-	draw_mesh(&camera, &transform_test_sprite, test_sprite);
 	draw_mesh(&camera, &transform_zero, mesh_level);
+
+	// sprites get drawn last since no depth testing
+	draw_mesh(&camera, &transform_test_sprite, test_sprite);
 }
