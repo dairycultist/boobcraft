@@ -16,6 +16,28 @@ Transform transform_miku;
 
 Mesh *mesh_level;
 
+unsigned char level_data_file[] = {
+	// header (two shorts representing the width and height of the tile data)
+	0, 2, 0, 2,
+	
+	// tile data
+	// the first byte of a tile is its metadata. bits 1 and 2 determine if it's:
+	//   00: a full tile
+	//   01: unused
+	//   10: a room tile without a ceiling
+	//   11: a room tile with a ceiling
+	// the remaining bits' meaning depend on the tile type:
+	//   if it's a full tile, they represent the number of full tiles following this full tile (e.g. if it's 2, there are 3 full tiles in a row)
+	//   if it's a room tile, it determines the tile's shape (corner rounding, wall indents, etc)
+	// room tiles also have a payload:
+	//   2 bytes for floor (texture index + height)
+	//   2 bytes for ceiling (if it has one; texture index + height)
+	//   n bytes for additional texture indices (depending on room shape)
+	0b00000000,
+
+	// other than tile data we'll probably have the level file include raw png data for a custom tile texture atlas
+};
+
 void load_level() {
 
 	transform_test_sprite.x = 0.0;
@@ -26,19 +48,6 @@ void load_level() {
 	camera.y = 0.5;
 
 	// TODO create level mesh
-
-	// first byte gives tile metadata
-	// - 0 means it's a full tile (a wall)
-	// - otherwise, the first bit gives whether it has a ceiling, and the remaining bits give info on shape (e.g. for corner rounding, wall indents, etc)
-	// 
-	// remaining bytes are the payload
-	// - full tiles have a payload of length 1, with one byte specifying how many full tiles follow it (i.e. it's 0 if it's just the one full tile)
-	// - all other tiles have a payload that depends on their metadata
-	//   - it always has one byte for the floor texture index + one for the floor's height
-	//   - if it has a ceiling, then two more bytes for the ceiling in the same vein
-	//   - the remaining bytes are additional texture indices, the count depending on what shape the room is
-
-	// other than tile data we'll probably have the level file include raw png data for a custom tile texture atlas
 }
 
 void unload_level() {}
