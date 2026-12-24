@@ -87,19 +87,46 @@ void load_resources() {
         float floor_y = tiles[i].floor_h / 16.0;
         float ceil_y = tiles[i].ceil_h / 16.0;
 
-        for (float y = (x != 0 && tiles[(x - 1) + (z) * width].metadata ? tiles[(x - 1) + (z) * width].ceil_h / 16.0 : floor_y);; y = floor(y) + 1) {
+        Tile *nx_tile = NULL;
 
-            if (y >= ceil_y)
-                break;
+        if (x != 0 &&  tiles[(x - 1) + z * width].metadata)
+            nx_tile = &tiles[(x - 1) + z * width];
+
+        // +x facing
+        for (float iter = 0; iter < 2; iter++) {
+
+            float y1, y2;
+
+            if (!nx_tile) {
+                y1 = floor_y;
+                y2 = ceil_y;
+                iter = 1;
+            } else {
+                if (iter == 0) {
+                    if (floor_y < nx_tile->floor_h / 16.0) {
+                        y1 = floor_y;
+                        y2 = nx_tile->floor_h / 16.0;
+                    } else {
+                        iter = 1;
+                    }
+                }
+                if (iter == 1) {
+                    if (ceil_y > nx_tile->ceil_h / 16.0) {
+                        y1 = nx_tile->ceil_h / 16.0;
+                        y2 = ceil_y;
+                    } else {
+                        break;
+                    }
+                }
+            }
 
             float d[] = {
-                // +x facing
-                x + 0, y,            z + 0, 1, 0,
-                x + 0, floor(y) + 1, z + 0, 1, 1,
-                x + 0, y,            z + 1, 0, 0,
-                x + 0, floor(y) + 1, z + 1, 0, 1,
-                x + 0, y,            z + 1, 0, 0,
-                x + 0, floor(y) + 1, z + 0, 1, 1,
+                x, y1, z,     1, 0,
+                x, y2, z,     1, 1,
+                x, y1, z + 1, 0, 0,
+                x, y2, z + 1, 0, 1,
+                x, y1, z + 1, 0, 0,
+                x, y2, z,     1, 1,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
