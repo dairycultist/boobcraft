@@ -96,7 +96,6 @@ void load_resources() {
         float nx_ceil_y  = nx_tile ? nx_tile->ceil_h  / 16.0 : -6967.0;
 
         float y1[2], y2[2];
-        ubyte_t floor_within, ceil_within;
         ubyte_t wall_count;
 
         for (int tier = 0; tier < ceil_y; tier++) {
@@ -105,12 +104,7 @@ void load_resources() {
                 continue;
 
             // -x wall (facing +x)
-            floor_within = nx_floor_y > tier && nx_floor_y < tier + 1;
-            ceil_within  = nx_ceil_y  > tier && nx_ceil_y  < tier + 1;
             wall_count = 0;
-
-            if (tier > nx_floor_y && tier + 1 < nx_ceil_y)
-                continue;
             
             if (tier < nx_floor_y) {
                 y1[0] = fmax(tier, floor_y);
@@ -119,7 +113,7 @@ void load_resources() {
             }
 
             if (tier + 1 > nx_ceil_y) {
-                y1[wall_count] = fmax(tier, nx_ceil_y);
+                y1[wall_count] = fmax(fmax(tier, nx_ceil_y), floor_y);
                 y2[wall_count] = fmin(tier + 1, ceil_y);
                 wall_count++;
             }
