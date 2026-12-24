@@ -42,9 +42,17 @@ void load_resources() {
 
     unsigned short width  = (file[0] << 8) | file[1];
     unsigned short height = (file[2] << 8) | file[3];
-    unsigned int total_tiles = width * height;
 
     file += 4;
+
+    unsigned int total_tiles = width * height;
+    unsigned char *tiles = calloc(total_tiles, sizeof(unsigned char));
+
+    for (int i = 0; i < total_tiles; i++) {
+
+        // TODO handle the actual format instead of just pretending metadata = id
+        tiles[i] = *file++;
+    }
 
     // TODO it might be smart to entirely forgo normals (given what we're making) and instead add one float for vertex brightness
     EZArray mesh_data = {0}; // vertex position + uv data
@@ -55,7 +63,62 @@ void load_resources() {
         unsigned short x = i % width;
         unsigned short z = i / width;
 
-        printf("%d\n", *file++);
+        if (x == 0) {
+            float d[] = {
+                // +x facing
+                x + 0, 0, z + 0, 1, 0,
+                x + 0, 1, z + 0, 1, 1,
+                x + 0, 0, z + 1, 0, 0,
+                x + 0, 1, z + 1, 0, 1,
+                x + 0, 0, z + 1, 0, 0,
+                x + 0, 1, z + 0, 1, 1,
+            };
+            append_ezarray(&mesh_data, d, sizeof(d));
+            vertex_count += 6;
+        }
+
+        if (z == 0) {
+            float d[] = {
+                // +z facing
+                x + 0, 0, z + 0, 1, 0,
+                x + 1, 0, z + 0, 0, 0,
+                x + 0, 1, z + 0, 1, 1,
+                x + 1, 1, z + 0, 0, 1,
+                x + 0, 1, z + 0, 1, 1,
+                x + 1, 0, z + 0, 0, 0,
+            };
+            append_ezarray(&mesh_data, d, sizeof(d));
+            vertex_count += 6;
+        }
+
+        if (x == width - 1) {
+            float d[] = {
+                // -x facing
+                x + 1, 0, z + 0, 0, 0,
+                x + 1, 0, z + 1, 1, 0,
+                x + 1, 1, z + 0, 0, 1,
+                x + 1, 1, z + 1, 1, 1,
+                x + 1, 1, z + 0, 0, 1,
+                x + 1, 0, z + 1, 1, 0,
+            };
+            append_ezarray(&mesh_data, d, sizeof(d));
+            vertex_count += 6;
+        }
+
+        if (z == height - 1) {
+            float d[] = {
+                // -z facing
+                x + 0, 0, z + 1, 0, 0,
+                x + 0, 1, z + 1, 0, 1,
+                x + 1, 0, z + 1, 1, 0,
+                x + 1, 1, z + 1, 1, 1,
+                x + 1, 0, z + 1, 1, 0,
+                x + 0, 1, z + 1, 0, 1,
+            };
+            append_ezarray(&mesh_data, d, sizeof(d));
+            vertex_count += 6;
+        }
+
         float d[] = {
             // floor
             x + 1, 0, z + 0, 1, 0,
@@ -71,38 +134,10 @@ void load_resources() {
             x + 0, 1, z + 1, 0, 1,
             x + 0, 1, z + 0, 0, 0,
             x + 1, 1, z + 1, 1, 1,
-            // +x facing
-            x + 0, 0, z + 0, 1, 0,
-            x + 0, 1, z + 0, 1, 1,
-            x + 0, 0, z + 1, 0, 0,
-            x + 0, 1, z + 1, 0, 1,
-            x + 0, 0, z + 1, 0, 0,
-            x + 0, 1, z + 0, 1, 1,
-            // -x facing
-            x + 1, 0, z + 0, 0, 0,
-            x + 1, 0, z + 1, 1, 0,
-            x + 1, 1, z + 0, 0, 1,
-            x + 1, 1, z + 1, 1, 1,
-            x + 1, 1, z + 0, 0, 1,
-            x + 1, 0, z + 1, 1, 0,
-            // +z facing
-            x + 0, 0, z + 0, 1, 0,
-            x + 1, 0, z + 0, 0, 0,
-            x + 0, 1, z + 0, 1, 1,
-            x + 1, 1, z + 0, 0, 1,
-            x + 0, 1, z + 0, 1, 1,
-            x + 1, 0, z + 0, 0, 0,
-            // -z facing
-            x + 0, 0, z + 1, 0, 0,
-            x + 0, 1, z + 1, 0, 1,
-            x + 1, 0, z + 1, 1, 0,
-            x + 1, 1, z + 1, 1, 1,
-            x + 1, 0, z + 1, 1, 0,
-            x + 0, 1, z + 1, 0, 1,
         };
 
         append_ezarray(&mesh_data, d, sizeof(d));
-        vertex_count += 36;
+        vertex_count += 12;
     }
 
     mesh_level = mesh_builder((const float *) mesh_data.data, mesh_data.byte_count, vertex_count, miku_surface, MESH_UNSHADED);
