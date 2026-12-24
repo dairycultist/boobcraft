@@ -92,45 +92,64 @@ void load_resources() {
         if (x != 0 &&  tiles[(x - 1) + z * width].metadata)
             nx_tile = &tiles[(x - 1) + z * width];
 
+        float nx_floor_y = nx_tile ? nx_tile->floor_h / 16.0 : -6967.0;
+        float nx_ceil_y  = nx_tile ? nx_tile->ceil_h  / 16.0 : -6967.0;
+
         // +x facing
-        for (int tier = 0; tier < 16; tier++) {
+        for (int tier = 0; tier < ceil_y; tier++) {
 
-            float y1, y2;
+            if (tier + 1 < floor_y)
+                continue;
 
-            if (!nx_tile) {
-                if (tier + 1 < floor_y)
-                    continue;
-                if (tier >= ceil_y)
-                    break;
-                y1 = fmax(tier, floor_y);
-                y2 = fmin(tier + 1, ceil_y);
+            float y1[2], y2[2];
+            ubyte_t floor_within = nx_floor_y > tier && nx_floor_y < tier + 1;
+            ubyte_t  ceil_within = nx_ceil_y  > tier && nx_ceil_y  < tier + 1;
+
+            ubyte_t wall_count = 0;
+
+            if (!floor_within && !ceil_within) {
+                y1[0] = fmax(tier, floor_y);
+                y2[0] = fmin(tier + 1, ceil_y);
+                wall_count++;
             } else {
-                break;
+                if (floor_within) {
+                    y1[0] = fmax(tier, floor_y);
+                    y2[0] = fmin(tier + 1, nx_floor_y);
+                    wall_count++;
+                }
+                if (ceil_within) {
+                    y1[wall_count] = fmax(tier, nx_ceil_y);
+                    y2[wall_count] = fmin(tier + 1, ceil_y);
+                    wall_count++;
+                }
             }
 
-            float v1 = fmod(y1, 1);
-            float v2 = fmod(y2 - 0.5, 1) + 0.5;
-            float d[] = {
-                x, y1, z,     1, v1,
-                x, y2, z,     1, v2,
-                x, y1, z + 1, 0, v1,
-                x, y2, z + 1, 0, v2,
-                x, y1, z + 1, 0, v1,
-                x, y2, z,     1, v2,
-            };
-            append_ezarray(&mesh_data, d, sizeof(d));
-            vertex_count += 6;
+            while (wall_count-- > 0) {
+
+                float v1 = fmod(y1[wall_count], 1);
+                float v2 = fmod(y2[wall_count] - 0.5, 1) + 0.5;
+                float d[] = {
+                    x, y1[wall_count], z,     1, v1,
+                    x, y2[wall_count], z,     1, v2,
+                    x, y1[wall_count], z + 1, 0, v1,
+                    x, y2[wall_count], z + 1, 0, v2,
+                    x, y1[wall_count], z + 1, 0, v1,
+                    x, y2[wall_count], z,     1, v2,
+                };
+                append_ezarray(&mesh_data, d, sizeof(d));
+                vertex_count += 6;
+            }
         }
 
         if (z == 0 || !tiles[(x) + (z - 1) * width].metadata) {
             float d[] = {
                 // +z facing
-                x + 0, 0, z + 0, 1, 0,
-                x + 1, 0, z + 0, 0, 0,
-                x + 0, 1, z + 0, 1, 1,
-                x + 1, 1, z + 0, 0, 1,
-                x + 0, 1, z + 0, 1, 1,
-                x + 1, 0, z + 0, 0, 0,
+                x + 0, 0, z + 0, 0, 0,
+                x + 1, 0, z + 0, 1, 0,
+                x + 0, 1, z + 0, 0, 1,
+                x + 1, 1, z + 0, 1, 1,
+                x + 0, 1, z + 0, 0, 1,
+                x + 1, 0, z + 0, 1, 0,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
@@ -153,12 +172,12 @@ void load_resources() {
         if (z == height - 1 || !tiles[(x) + (z + 1) * width].metadata) {
             float d[] = {
                 // -z facing
-                x + 0, 0, z + 1, 0, 0,
-                x + 0, 1, z + 1, 0, 1,
-                x + 1, 0, z + 1, 1, 0,
-                x + 1, 1, z + 1, 1, 1,
-                x + 1, 0, z + 1, 1, 0,
-                x + 0, 1, z + 1, 0, 1,
+                x + 0, 0, z + 1, 1, 0,
+                x + 0, 1, z + 1, 1, 1,
+                x + 1, 0, z + 1, 0, 0,
+                x + 1, 1, z + 1, 0, 1,
+                x + 1, 0, z + 1, 0, 0,
+                x + 0, 1, z + 1, 1, 1,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
