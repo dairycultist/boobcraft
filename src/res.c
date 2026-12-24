@@ -60,10 +60,13 @@ void load_resources() {
 
     for (int i = 0; i < total_tiles; i++) {
 
+        if (!tiles[i])
+            continue;
+
         unsigned short x = i % width;
         unsigned short z = i / width;
 
-        if (x == 0) {
+        if (x == 0 || !tiles[(x - 1) + (z) * width]) {
             float d[] = {
                 // +x facing
                 x + 0, 0, z + 0, 1, 0,
@@ -77,7 +80,7 @@ void load_resources() {
             vertex_count += 6;
         }
 
-        if (z == 0) {
+        if (z == 0 || !tiles[(x) + (z - 1) * width]) {
             float d[] = {
                 // +z facing
                 x + 0, 0, z + 0, 1, 0,
@@ -91,7 +94,7 @@ void load_resources() {
             vertex_count += 6;
         }
 
-        if (x == width - 1) {
+        if (x == width - 1 || !tiles[(x + 1) + (z) * width]) {
             float d[] = {
                 // -x facing
                 x + 1, 0, z + 0, 0, 0,
@@ -105,7 +108,7 @@ void load_resources() {
             vertex_count += 6;
         }
 
-        if (z == height - 1) {
+        if (z == height - 1 || !tiles[(x) + (z + 1) * width]) {
             float d[] = {
                 // -z facing
                 x + 0, 0, z + 1, 0, 0,
