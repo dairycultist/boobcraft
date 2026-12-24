@@ -34,7 +34,7 @@ static ubyte_t level_data_file[] = {
     //   1 byte for ceiling texture index (ONLY if has ceiling)
 	//   n bytes for additional texture indices (count depends on room shape)
 	0b00000000,
-    0b00000010, 0, 16,
+    0b00000011, 0, 24,
 	0b00000011, 4, 12,
     0b00000011, 0, 32,
 
@@ -93,40 +93,30 @@ void load_resources() {
             nx_tile = &tiles[(x - 1) + z * width];
 
         // +x facing
-        for (float iter = 0; iter < 2; iter++) {
+        for (int tier = 0; tier < 16; tier++) {
 
             float y1, y2;
 
             if (!nx_tile) {
-                y1 = floor_y;
-                y2 = ceil_y;
-                iter = 1;
+                if (tier + 1 < floor_y)
+                    continue;
+                if (tier >= ceil_y)
+                    break;
+                y1 = fmax(tier, floor_y);
+                y2 = fmin(tier + 1, ceil_y);
             } else {
-                if (iter == 0) {
-                    if (floor_y < nx_tile->floor_h / 16.0) {
-                        y1 = floor_y;
-                        y2 = nx_tile->floor_h / 16.0;
-                    } else {
-                        iter = 1;
-                    }
-                }
-                if (iter == 1) {
-                    if (ceil_y > nx_tile->ceil_h / 16.0) {
-                        y1 = nx_tile->ceil_h / 16.0;
-                        y2 = ceil_y;
-                    } else {
-                        break;
-                    }
-                }
+                break;
             }
 
+            float v1 = fmod(y1, 1);
+            float v2 = fmod(y2 - 0.5, 1) + 0.5;
             float d[] = {
-                x, y1, z,     1, 0,
-                x, y2, z,     1, 1,
-                x, y1, z + 1, 0, 0,
-                x, y2, z + 1, 0, 1,
-                x, y1, z + 1, 0, 0,
-                x, y2, z,     1, 1,
+                x, y1, z,     1, v1,
+                x, y2, z,     1, v2,
+                x, y1, z + 1, 0, v1,
+                x, y2, z + 1, 0, v2,
+                x, y1, z + 1, 0, v1,
+                x, y2, z,     1, v2,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
