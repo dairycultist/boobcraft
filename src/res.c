@@ -46,23 +46,64 @@ void load_resources() {
 
     file += 4;
 
-    while (total_tiles-- > 0) {
-
-        printf("%d\n", *file++);
-    }
-
     // TODO it might be smart to entirely forgo normals (given what we're making) and instead add one float for vertex brightness
     EZArray mesh_data = {0}; // vertex position + uv data
 	int vertex_count = 0;
 
-    float d[] = {
-        0, 0, 0, 0, 0,
-        0, 0, 1, 1, 0,
-        0, 1, 0, 0, 1,
-    };
+    for (int i = 0; i < total_tiles; i++) {
 
-    append_ezarray(&mesh_data, d, sizeof(d));
-    vertex_count += 3;
+        unsigned short x = i % width;
+        unsigned short z = i / width;
+
+        printf("%d\n", *file++);
+        float d[] = {
+            // floor
+            x + 1, 0, z + 0, 1, 0,
+            x + 0, 0, z + 0, 0, 0,
+            x + 1, 0, z + 1, 1, 1,
+            x + 0, 0, z + 1, 0, 1,
+            x + 1, 0, z + 1, 1, 1,
+            x + 0, 0, z + 0, 0, 0,
+            // ceiling
+            x + 1, 1, z + 0, 1, 0,
+            x + 1, 1, z + 1, 1, 1,
+            x + 0, 1, z + 0, 0, 0,
+            x + 0, 1, z + 1, 0, 1,
+            x + 0, 1, z + 0, 0, 0,
+            x + 1, 1, z + 1, 1, 1,
+            // +x facing
+            x + 0, 0, z + 0, 1, 0,
+            x + 0, 1, z + 0, 1, 1,
+            x + 0, 0, z + 1, 0, 0,
+            x + 0, 1, z + 1, 0, 1,
+            x + 0, 0, z + 1, 0, 0,
+            x + 0, 1, z + 0, 1, 1,
+            // -x facing
+            x + 1, 0, z + 0, 0, 0,
+            x + 1, 0, z + 1, 1, 0,
+            x + 1, 1, z + 0, 0, 1,
+            x + 1, 1, z + 1, 1, 1,
+            x + 1, 1, z + 0, 0, 1,
+            x + 1, 0, z + 1, 1, 0,
+            // +z facing
+            x + 0, 0, z + 0, 1, 0,
+            x + 1, 0, z + 0, 0, 0,
+            x + 0, 1, z + 0, 1, 1,
+            x + 1, 1, z + 0, 0, 1,
+            x + 0, 1, z + 0, 1, 1,
+            x + 1, 0, z + 0, 0, 0,
+            // -z facing
+            x + 0, 0, z + 1, 0, 0,
+            x + 0, 1, z + 1, 0, 1,
+            x + 1, 0, z + 1, 1, 0,
+            x + 1, 1, z + 1, 1, 1,
+            x + 1, 0, z + 1, 1, 0,
+            x + 0, 1, z + 1, 0, 1,
+        };
+
+        append_ezarray(&mesh_data, d, sizeof(d));
+        vertex_count += 36;
+    }
 
     mesh_level = mesh_builder((const float *) mesh_data.data, mesh_data.byte_count, vertex_count, miku_surface, MESH_UNSHADED);
 }
