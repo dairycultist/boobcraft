@@ -8,6 +8,10 @@ Mesh *mesh_level;
 
 typedef struct {
     ubyte_t metadata;
+    ubyte_t floor_h;
+    ubyte_t ceil_h;
+    ubyte_t floor_tex;
+    ubyte_t ceil_tex;
 } Tile;
 
 static ubyte_t level_data_file[] = {
@@ -24,13 +28,15 @@ static ubyte_t level_data_file[] = {
 	//   if it's a full tile, they represent the number of full tiles following this full tile (e.g. if it's 2, there are 3 full tiles in a row)
 	//   if it's a room tile, it determines the tile's shape (corner rounding, wall indents, etc)
 	// TODO room tiles also have a payload:
-	//   1 byte for floor height
+	//   1 byte for floor height (heights are quantized into 16 per unit)
+    //   1 byte for ceiling height
     //   1 byte for floor texture index
-	//   1 byte for ceiling height
     //   1 byte for ceiling texture index (ONLY if has ceiling)
 	//   n bytes for additional texture indices (count depends on room shape)
-	0b00000000, 0b00000011,
-	0b00000010, 0b00000011,
+	0b00000000,
+    0b00000010, 0, 16,
+	0b00000011, 4, 12,
+    0b00000011, 0, 32,
 
 	// other than tile data we'll probably have the level file include raw png data for a custom tile texture atlas
 };
@@ -58,6 +64,12 @@ void load_resources() {
 
         // TODO expand full tiles into a series of 0s instead of keeping the metadata how it is
         tiles[i].metadata = *file++;
+
+        if (tiles[i].metadata) {
+
+            tiles[i].floor_h = *file++;
+            tiles[i].ceil_h = *file++;
+        }
     }
 
     // TODO it might be smart to entirely forgo normals (given what we're making) and instead add one float for vertex brightness
@@ -72,15 +84,22 @@ void load_resources() {
         unsigned short x = i % width;
         unsigned short z = i / width;
 
-        if (x == 0 || !tiles[(x - 1) + (z) * width].metadata) {
+        float floor_y = tiles[i].floor_h / 16.0;
+        float ceil_y = tiles[i].ceil_h / 16.0;
+
+        for (float y = (x != 0 && tiles[(x - 1) + (z) * width].metadata ? tiles[(x - 1) + (z) * width].ceil_h / 16.0 : floor_y);; y = floor(y) + 1) {
+
+            if (y >= ceil_y)
+                break;
+
             float d[] = {
                 // +x facing
-                x + 0, 0, z + 0, 1, 0,
-                x + 0, 1, z + 0, 1, 1,
-                x + 0, 0, z + 1, 0, 0,
-                x + 0, 1, z + 1, 0, 1,
-                x + 0, 0, z + 1, 0, 0,
-                x + 0, 1, z + 0, 1, 1,
+                x + 0, y,            z + 0, 1, 0,
+                x + 0, floor(y) + 1, z + 0, 1, 1,
+                x + 0, y,            z + 1, 0, 0,
+                x + 0, floor(y) + 1, z + 1, 0, 1,
+                x + 0, y,            z + 1, 0, 0,
+                x + 0, floor(y) + 1, z + 0, 1, 1,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
@@ -131,12 +150,12 @@ void load_resources() {
         if (tiles[i].metadata & 1) {
             float d[] = {
                 // ceiling
-                x + 1, 1, z + 0, 1, 0,
-                x + 1, 1, z + 1, 1, 1,
-                x + 0, 1, z + 0, 0, 0,
-                x + 0, 1, z + 1, 0, 1,
-                x + 0, 1, z + 0, 0, 0,
-                x + 1, 1, z + 1, 1, 1,
+                x + 1, ceil_y, z + 0, 1, 0,
+                x + 1, ceil_y, z + 1, 1, 1,
+                x + 0, ceil_y, z + 0, 0, 0,
+                x + 0, ceil_y, z + 1, 0, 1,
+                x + 0, ceil_y, z + 0, 0, 0,
+                x + 1, ceil_y, z + 1, 1, 1,
             };
             append_ezarray(&mesh_data, d, sizeof(d));
             vertex_count += 6;
@@ -144,12 +163,12 @@ void load_resources() {
 
         float d[] = {
             // floor
-            x + 1, 0, z + 0, 1, 0,
-            x + 0, 0, z + 0, 0, 0,
-            x + 1, 0, z + 1, 1, 1,
-            x + 0, 0, z + 1, 0, 1,
-            x + 1, 0, z + 1, 1, 1,
-            x + 0, 0, z + 0, 0, 0,
+            x + 1, floor_y, z + 0, 1, 0,
+            x + 0, floor_y, z + 0, 0, 0,
+            x + 1, floor_y, z + 1, 1, 1,
+            x + 0, floor_y, z + 1, 0, 1,
+            x + 1, floor_y, z + 1, 1, 1,
+            x + 0, floor_y, z + 0, 0, 0,
         };
 
         append_ezarray(&mesh_data, d, sizeof(d));
@@ -164,7 +183,3 @@ void unload_resources() {
     free_mesh(sky);
 	free_mesh(test_sprite);
 }
-
-// sub-wall from     floor height          to ceil(floor height)
-// 1-tall walls from ceil(floor height)    to floor(ceiling height)
-// sub-wall from     floor(ceiling height) to ceiling height
