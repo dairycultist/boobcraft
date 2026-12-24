@@ -35,8 +35,8 @@ static ubyte_t level_data_file[] = {
 	//   n bytes for additional texture indices (count depends on room shape)
 	0b00000000,
     0b00000011, 0, 24,
-	0b00000011, 4, 12,
-    0b00000011, 0, 32,
+	0b00000011, 4, 40,
+    0b00000011, 0, 64,
 
 	// other than tile data we'll probably have the level file include raw png data for a custom tile texture atlas
 };
@@ -95,33 +95,33 @@ void load_resources() {
         float nx_floor_y = nx_tile ? nx_tile->floor_h / 16.0 : -6967.0;
         float nx_ceil_y  = nx_tile ? nx_tile->ceil_h  / 16.0 : -6967.0;
 
-        // +x facing
+        float y1[2], y2[2];
+        ubyte_t floor_within, ceil_within;
+        ubyte_t wall_count;
+
         for (int tier = 0; tier < ceil_y; tier++) {
 
             if (tier + 1 < floor_y)
                 continue;
 
-            float y1[2], y2[2];
-            ubyte_t floor_within = nx_floor_y > tier && nx_floor_y < tier + 1;
-            ubyte_t  ceil_within = nx_ceil_y  > tier && nx_ceil_y  < tier + 1;
+            // -x wall (facing +x)
+            floor_within = nx_floor_y > tier && nx_floor_y < tier + 1;
+            ceil_within  = nx_ceil_y  > tier && nx_ceil_y  < tier + 1;
+            wall_count = 0;
 
-            ubyte_t wall_count = 0;
-
-            if (!floor_within && !ceil_within) {
+            if (tier > nx_floor_y && tier + 1 < nx_ceil_y)
+                continue;
+            
+            if (tier < nx_floor_y) {
                 y1[0] = fmax(tier, floor_y);
-                y2[0] = fmin(tier + 1, ceil_y);
+                y2[0] = fmin(tier + 1, nx_floor_y);
                 wall_count++;
-            } else {
-                if (floor_within) {
-                    y1[0] = fmax(tier, floor_y);
-                    y2[0] = fmin(tier + 1, nx_floor_y);
-                    wall_count++;
-                }
-                if (ceil_within) {
-                    y1[wall_count] = fmax(tier, nx_ceil_y);
-                    y2[wall_count] = fmin(tier + 1, ceil_y);
-                    wall_count++;
-                }
+            }
+
+            if (tier + 1 > nx_ceil_y) {
+                y1[wall_count] = fmax(tier, nx_ceil_y);
+                y2[wall_count] = fmin(tier + 1, ceil_y);
+                wall_count++;
             }
 
             while (wall_count-- > 0) {
@@ -141,9 +141,9 @@ void load_resources() {
             }
         }
 
+        // -z wall (facing +z)
         if (z == 0 || !tiles[(x) + (z - 1) * width].metadata) {
             float d[] = {
-                // +z facing
                 x + 0, 0, z + 0, 0, 0,
                 x + 1, 0, z + 0, 1, 0,
                 x + 0, 1, z + 0, 0, 1,
@@ -155,9 +155,9 @@ void load_resources() {
             vertex_count += 6;
         }
 
+        // +x wall (facing -x)
         if (x == width - 1 || !tiles[(x + 1) + (z) * width].metadata) {
             float d[] = {
-                // -x facing
                 x + 1, 0, z + 0, 0, 0,
                 x + 1, 0, z + 1, 1, 0,
                 x + 1, 1, z + 0, 0, 1,
@@ -169,9 +169,9 @@ void load_resources() {
             vertex_count += 6;
         }
 
+        // +z wall (facing -z)
         if (z == height - 1 || !tiles[(x) + (z + 1) * width].metadata) {
             float d[] = {
-                // -z facing
                 x + 0, 0, z + 1, 1, 0,
                 x + 0, 1, z + 1, 1, 1,
                 x + 1, 0, z + 1, 0, 0,
